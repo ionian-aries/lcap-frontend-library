@@ -29,8 +29,7 @@ export interface Marker {
 }
 
 export function getSkillSourceDir(): string {
-  // skill/ is at package root, two levels up from dist/
-  return path.resolve(__dirname, '..', 'skill');
+  return path.resolve(__dirname, '..', 'packages', 'lcap-frontend-library');
 }
 
 export function getPackageVersion(): string {

@@ -9,13 +9,15 @@
   "files": [
     "dist",
     "bin",
-    "skill"
+    "packages/lcap-frontend-library"
   ],
   "scripts": {
     "build": "tsc",
     "prepare": "npm run build",
-    "sync-skill": "rm -rf skill && cp -R ../../claude/.claude/skills/lcap-frontend-library/* skill/",
-    "test": "npm run build && node --test tests/"
+    "prepublishOnly": "npm run build",
+    "test": "npm run build && node --test tests/",
+    "publish:dry-run": "npm pack --dry-run",
+    "publish:npm": "npm publish"
   },
   "dependencies": {
     "commander": "^12.0.0",

@@ -14,7 +14,8 @@
   "scripts": {
     "build": "tsc",
     "prepare": "npm run build",
-    "sync-skill": "rm -rf skill && cp -R ../../claude/.claude/skills/lcap-frontend-library/* skill/"
+    "sync-skill": "rm -rf skill && cp -R ../../claude/.claude/skills/lcap-frontend-library/* skill/",
+    "test": "npm run build && node --test tests/"
   },
   "dependencies": {
     "commander": "^12.0.0",

@@ -1,0 +1,31 @@
+{
+  "name": "lcap-frontend-library",
+  "version": "0.0.1",
+  "description": "LCAP 前端扩展组件库 AI Skill（Claude Code / Cursor / Codex）",
+  "type": "module",
+  "bin": {
+    "lcap-frontend-library": "./bin/lcap-frontend-library.mjs"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "skill"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepare": "npm run build",
+    "sync-skill": "rm -rf skill && cp -R ../../claude/.claude/skills/lcap-frontend-library/* skill/"
+  },
+  "dependencies": {
+    "commander": "^12.0.0",
+    "@inquirer/prompts": "^7.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0",
+    "@types/node": "^20.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

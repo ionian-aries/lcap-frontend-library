@@ -1,12 +1,12 @@
 # Harness（归因回流）
 
-skill 自增强机制——用户主动将 create / evolve / migrate 执行中遇到的非平凡问题精炼为一行经验，写入 `LEARNINGS.md`；下次 skill 使用时自动读取，作为先验知识、checklist 与流程约束。
+skill 自增强机制——用户主动将 create / migrate 执行中遇到的非平凡问题精炼为一行经验，写入 `LEARNINGS.md`；下次 skill 使用时自动读取，作为先验知识、checklist 与流程约束。
 
 ---
 
 ## 触发方式
 
-**仅用户主动触发**。create / evolve / migrate 流程执行过程中不主动提示归因、不输出收尾回顾、不在 implement/green 中询问是否写入 LEARNINGS。
+**仅用户主动触发**。create / migrate 流程执行过程中不主动提示归因、不输出收尾回顾、不在 implement/green 中询问是否写入 LEARNINGS。
 
 用户说「归因回流」「回流」「记录教训」「总结经验」等 → SKILL.md 路由到此。
 
@@ -58,7 +58,7 @@ Agent 执行：
 写入完成后输出：
 - 新增了 N 条经验
 - 列出具体内容
-- 告知用户「后续 create / evolve / migrate 各阶段执行时将读取 LEARNINGS，纳入 plan 风险、checklist 审计与实现守护」
+- 告知用户「后续 create / migrate 各阶段执行时将读取 LEARNINGS，纳入 plan 风险、checklist 审计与实现守护」
 
 ---
 
@@ -66,11 +66,11 @@ Agent 执行：
 
 LEARNINGS 是 skill 自增强的核心：**写入需用户主动，读取在下次 workflow 执行时自动发生**（不触发 harness，不自动写入）。
 
-| 用途 | create | evolve | migrate | 落地方式 |
-|------|--------|--------|---------|----------|
-| **先验知识** | speckit.plan | speckit.plan | migrate.plan | plan 风险节 |
-| **Checklist** | speckit.self-check | speckit.self-check | migrate.check | 额外审计项 |
-| **流程约束** | speckit.implement | speckit.implement | migrate.green | 实现前内部比对 |
+| 用途 | create | migrate | 落地方式 |
+|------|--------|---------|----------|
+| **先验知识** | speckit.plan | migrate.plan | plan 风险节 |
+| **Checklist** | speckit.self-check | migrate.check | 额外审计项 |
+| **流程约束** | speckit.implement | migrate.green | 实现前内部比对 |
 
 ---
 

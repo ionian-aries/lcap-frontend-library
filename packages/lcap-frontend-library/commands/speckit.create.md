@@ -14,12 +14,10 @@ $ARGUMENTS
 - 逻辑功能描述（如「日期格式化逻辑，支持多种输出格式」）
 - 依赖库名称（如「库名叫 watermark」）
 - 目标目录（如「在 /path/to/dir 下创建」）
-- 修改意图（如「给水印组件增加图片水印功能」——此类由 evolve flow 路由，本命令在 paradigm=evolve 时处理）
+Flow 传入的上下文（由 create flow 约定，写入 Agent 内部状态）：
 
-Flow 传入的上下文（由 create/evolve flow 约定，写入 Agent 内部状态）：
-
-- `paradigm`: `create` | `evolve`
-- `asset`: `library` | `component` | `logic`（library 仅 create 且用户仅要建库时）
+- `paradigm`: `create`
+- `asset`: `library` | `component` | `logic`（library 仅用户仅要建库时）
 
 ## 工作流程
 
@@ -59,21 +57,12 @@ Flow 传入的上下文（由 create/evolve flow 约定，写入 Agent 内部状
 
 **分支判定**（输出 `init-context` 后按对应章节执行）：
 
-**若 `paradigm=evolve`：**
-
-| 资产存在 | init-context | 否则 |
-|----------|--------------|------|
-| 是 | `asset-evolve` | — |
-| 否 | — | **报错退出**：「目标资产不存在，请使用 create flow」 |
-
-**若 `paradigm=create`：**
-
 | LCAP 项目 | asset | 资产存在 | init-context | 否则 |
 |-----------|-------|----------|--------------|------|
 | 否 | `library` | — | `library-only` | — |
 | 否 | `component` / `logic` | — | `library-and-asset` | — |
 | 是 | `component` / `logic` | 否 | `asset-append` | — |
-| 是 | `component` / `logic` | 是 | — | **报错退出**：「资产已存在，请使用 evolve flow」 |
+| 是 | `component` / `logic` | 是 | — | **报错退出**：「目标资产已存在，无法重复创建」 |
 | 是 | `library` | — | `library-only`（仅 setup，不 scaffold） | — |
 
 输出检测结果（`paradigm`、`asset`、`init-context`）后按 init-context 分支执行。
@@ -148,24 +137,6 @@ bash <skill-abs>/scripts/bash/create-logic-files.sh \
 
 setup 完成后**必须**立即执行 Playwright 浏览器适配（见下方；logic 资产可跳过 e2e 相关步骤）。
 
-### 6. init-context = `asset-evolve`
-
-当前目录已是 LCAP 项目，目标资产已存在（`paradigm=evolve`）：
-
-```bash
-node <skill-abs>/scripts/node/setup-extension-project.mjs "<libraryDir>"
-npm install --prefix "<libraryDir>"
-```
-
-- **不**调用 `create-component-files.sh` 或 `create-logic-files.sh`
-- **不**创建任何 scaffold 文件
-
-输出现有资产信息：
-
-- **component**：组件目录路径（如 `src/components/watermark/`）；已有文件列表（api.ts、index.vue、stories/、__tests__/ 等）
-- **logic**：逻辑文件路径（如 `src/logics/format_date.ts` 或 `src/logics/index.ts` 中对应导出）；已有测试文件
-- 已有 `specs/` 目录中与该资产相关的历史 spec（供后续阶段参考）
-
 ### Playwright 浏览器适配（setup 后立即执行）
 
 在 `library-only`、`library-and-asset`、`asset-append` 分支中，执行 `setup-extension-project.mjs` 后**必须**立即检查系统可用浏览器并配置 `playwright.config.ts` 的 `channel`（component 资产；logic 可跳过）：
@@ -178,9 +149,9 @@ npm install --prefix "<libraryDir>"
 
 输出：
 
-- `paradigm`（create / evolve）
+- `paradigm`（create）
 - `asset`（library / component / logic）
-- `init-context`（library-only / library-and-asset / asset-append / asset-evolve）
+- `init-context`（library-only / library-and-asset / asset-append）
 - `targetDir`、`libraryDir`（绝对路径）、`template`（建库场景）
 - 资产短名与目录/文件路径
 - 基础设施状态（已完备 / 已补全）
@@ -197,5 +168,4 @@ npm install --prefix "<libraryDir>"
 - 建库**不**调用 `lcap install`（组件库选择暂不在 skill 脚手架范围内）。
 - 用户要求 **react** 依赖库时：**报错**，说明暂不支持，请使用 vue2 或 vue3。
 - 创建完成后，后续 specify/plan/tasks/implement 均以 `libraryDir` 为工程目录。
-- `asset-evolve` 不创建任何 scaffold 文件，仅确认环境并输出现有资产信息。
-- `paradigm=create` 时若目标 component/logic 已存在，**必须**报错并提示走 evolve flow，不得继续 scaffold。
+- 若目标 component/logic 已存在，**必须**报错并终止，不得继续 scaffold。

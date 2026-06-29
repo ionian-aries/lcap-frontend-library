@@ -69,7 +69,7 @@ $ARGUMENTS
 | §D | 跨资产回归 | 全量 test+e2e | 全量 test | 全量 test |
 | §E | 库级收尾 | 条件触发 | 同左 | 同左 |
 
-与 create/evolve 映射：§A+§B ≈ self-check；§C+§E ≈ build-verify。
+与 create 映射：§A+§B ≈ self-check；§C+§E ≈ build-verify。
 
 ---
 

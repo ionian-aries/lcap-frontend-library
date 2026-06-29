@@ -28,7 +28,7 @@ $ARGUMENTS
 1. **定位任务**：在 `specs/<id>-<name>/` 下找到 `tasks.md`（或 `tasks/*.md`），按依赖顺序确定待办任务。
 
 2. **按序实现**：逐项执行任务，每项完成后自检验收列表。**路径以 `tasks.md` 与 `plan.md`「文件路径与模块化规划」为准**：每条任务的「产出」须落在约定路径；失败时优先核对是否**放错目录**，勿随意改路径迁就 import。**功能内聚**：优先实现 `plan.md`「内置 UI 控件清单」中的交互，勿默认省略再用 Method/插槽兜底。
-   - 创建/**修改**组件文件（Vue 单文件组件等）——evolve 时任务通常是修改已有文件而非创建新文件
+   - 创建/修改组件文件（Vue 单文件组件等）
    - 实现 Props、Events、Slots 与 spec 接口定义一致
    - 实现模板、样式、方法（如 exportPng）；复杂逻辑在 `composables/`、`utils/` 等 **plan.md 已规划路径**
    - **example.stories**：在组件目录下 `stories/example.stories.{js|tsx|jsx}` 中为**每个功能**添加一个 demo story，与 spec 验收一一对应，供本地调试与 e2e 使用
@@ -73,16 +73,10 @@ $ARGUMENTS
 - 实现内容须符合 spec 与 plan.md 的接口定义与验收标准。
 - 禁止在未阅读任务文件与规范的情况下修改代码。
 - 本项目仅处理前端 UI 组件，不涉及后端、数据库或 API 开发；e2e 须**探测优先**，与 speckit.plan 一致，**直至 `test:e2e` 通过**。
-- **回归安全**：测试全量运行（`npm run test` + `npm run test:e2e`），确保新增/修改不破坏已有功能。evolve（修改已有组件）时，修改后须先确认已有测试仍通过，再编写新增用例。
-
-## evolve
-
-- implement 完成后须全量 regression test（component：`npm run test` + `npm run test:e2e`；logic 仅全量 vitest）
-- implement 前读取 `LEARNINGS.md`；修改已有文件时先确认已有测试仍通过，再编写新增用例
+- **回归安全**：测试全量运行（`npm run test` + `npm run test:e2e`），确保新增/修改不破坏已有功能。
 
 ## asset=logic
 
 - 必读 `references/nasl-logic-authoring/SKILL.md`
 - 跳过：api.ts、ideusage、stories、block.stories、e2e
 - 完成条件：`npm run test` + `npm run build` 通过即可
-- evolve：implement 前读取 LEARNINGS；完成后全量 vitest

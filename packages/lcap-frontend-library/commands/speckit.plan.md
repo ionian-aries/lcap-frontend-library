@@ -36,19 +36,9 @@ $ARGUMENTS
 
 1. **定位规范**：在 `specs/` 下找到对应规范需求目录（通常为最近创建或用户指定的 `xx-<组件短名>/`），完整阅读其中的 `spec.md`。
 
-2. **evolve 上下文加载**（`paradigm=evolve` 时）：
-   - 读取目标组件已有的 `plan.md`（如 `specs/01-watermark/plan.md`）了解已有架构
-   - 读取目标组件当前的 `api.ts`、`index.vue` 了解现有实现
-   - 本次 plan 仅规划**增量变更**，不重复已有内容
+2. **加载模板**：读取 `templates/plan-template.md`，按其中 **摘要、技术上下文、规范门禁、文档与源码产出、文件路径与模块化规划、内置 UI 规划（见技术架构方案）** 与各编号章节完整填充（勿留占位符）。
 
-2b. **evolve 模式**（paradigm=evolve）：
-   - plan 仅规划**变更文件**；文件表增加「操作」列（新增/修改）
-   - 必须包含「回归测试范围」：列出现有 test/e2e 文件及需全量重跑的门禁
-   - logic 资产：无 stories/e2e 规划节，测试仅 vitest
-
-3. **加载模板**：读取 `templates/plan-template.md`，按其中 **摘要、技术上下文、规范门禁、文档与源码产出、文件路径与模块化规划、内置 UI 规划（见技术架构方案）** 与各编号章节完整填充（勿留占位符）。
-
-4. **生成实现计划**：基于 spec 中的「概述」「功能」「验收标准」「接口定义」等章节，按 plan-template 结构生成 `plan.md`，写入对应规范需求目录：
+3. **生成实现计划**：基于 spec 中的「概述」「功能」「验收标准」「接口定义」等章节，按 plan-template 结构生成 `plan.md`，写入对应规范需求目录：
    - 组件信息与 MVP 约定
    - **开发前置检查 / 技术调研**（涉及三方库或复杂布局时必填）：在计划中输出当前依赖版本、该版本下 Props/Events 的确切列表（对照 node_modules 或文档）、默认布局方案（如工具栏在顶部）；见 plan-template「技术架构方案」。
    - **内置 UI 与模块化**：按「计划契约」填写 **内置 UI 控件清单**、**文件路径与模块化规划** 表；复杂逻辑须落到已命名路径（composables/utils 等）。
@@ -68,7 +58,7 @@ $ARGUMENTS
          2. **编写 e2e 测试代码**：针对**组件目录下** example.stories 中各功能 demo 编写 e2e 测试，通过 Storybook iframe 访问，**storyId 遵循 Storybook 规则**：`<kind（kebab-case）>--<story 导出名（kebab-case）>`，如 `funnel-chart-example--default`；须监听控制台与页面报错（`page.on('pageerror')` + `page.on('console')`，**过滤网络资源 404**：排除 `msg.text().includes('404')` 或 `net::ERR` 的条目，仅捕获组件自身 JS 错误），每个 test 必须有对应断言。详见 SKILL.md「Playwright e2e 测试规范」。
          3. **package.json 配置 `test:e2e`**：与初始化脚本一致时使用固定命令：`HTTP_PROXY='' http_proxy='' HTTPS_PROXY='' https_proxy='' playwright test`（端口由 `playwright.config.ts` 内部自动分配）。
      - **运行时报错与自动修复**：计划中须明确「**`npm run test`**、**`npm run build`** 与 **`npm run test:e2e`**（工程已配置时）**均须通过**；若失败则修复后重跑直至通过，再标记任务完成」。
-5. **报告**：输出 `plan.md` 路径，以及可进入下一阶段（`/speckit.tasks`）。
+4. **报告**：输出 `plan.md` 路径，以及可进入下一阶段（`/speckit.tasks`）。
 
 ## 关键规则
 
@@ -76,4 +66,3 @@ $ARGUMENTS
 - 实现计划与 spec 的接口定义、验收标准保持一致，不增删或改写需求；在**不删减 spec 功能**的前提下落实 **功能内聚**（内置 UI）与 **逻辑抽离**（模块化路径）。
 - 本项目仅处理前端 UI 组件，不涉及后端 API、数据模型；实现顺序聚焦组件实现、样式、导出、测试等功能。
 - 实现顺序须包含测试任务：使用 **Vitest + @vue/test-utils** 编写单元测试与交互测试；**Playwright e2e** 须配置 `test:e2e` 并**探测执行**直至通过；计划中须写明单测、构建与 e2e 失败时均需修复后重跑直至通过，再标记任务完成。
-- **evolve**（`paradigm=evolve`）：文件路径表须包含"操作"列（`新增` / `修改`），仅列本次变更涉及的文件；实现顺序中任务描述为"修改 xxx"而非"创建 xxx"；测试全量运行确保无回归。

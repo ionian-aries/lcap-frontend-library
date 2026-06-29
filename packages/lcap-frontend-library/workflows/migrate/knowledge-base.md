@@ -489,7 +489,7 @@ scan 拓扑排序时若发现 depends_on 环 → 报告错误并终止，要求�
 
 > **仅 component 资产**编写 E2E；logic / shared-composable **禁止** E2E 任务。
 
-> 与 create/evolve 工作流共享同一规范（来源：`references/lcap-extension-component/SKILL.md`）。
+> 与 create 工作流共享同一规范（来源：`references/lcap-extension-component/SKILL.md`）。
 
 ### Story ID 生成规则
 

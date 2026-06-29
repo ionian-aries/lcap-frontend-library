@@ -1,6 +1,6 @@
 {
   "name": "lcap-frontend-library",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "LCAP 前端扩展组件库 AI Skill（Claude Code / Cursor / Codex）",
   "type": "module",
   "bin": {

@@ -93,7 +93,7 @@ lcap-frontend-library/
 │   ├── SKILL.md                     # 顶层路由分发器
 │   ├── LEARNINGS.md                 # 经验库
 │   ├── commands/                    # 13 个阶段命令
-│   ├── workflows/                   # 流程编排（create/evolve/migrate/harness）
+│   ├── workflows/                   # 流程编排（create/migrate/harness）
 │   ├── references/                  # 领域知识库
 │   ├── templates/                   # 输出格式模板
 │   └── scripts/                     # 脚手架脚本（bash + node）
@@ -238,7 +238,6 @@ npm run prepare  # publish 前自动触发 build
 | 工作流 | 触发词 | 产出 |
 |--------|--------|------|
 | **Create** | 生成、新建、创建 | 完整可构建 LCAP 项目 + ZIP 产物 |
-| **Evolve** | 修改、增强、更新 | 增量功能 + 零回归保证 |
 | **Migrate** | 迁移、升级、Vue2→Vue3 | 行为等价的 Vue3 项目 |
 | **Harness** | 归因回流、记录教训 | LEARNINGS.md 经验条目 |
 

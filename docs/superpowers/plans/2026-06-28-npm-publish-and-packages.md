@@ -211,7 +211,7 @@ git commit -m "feat: add publish scripts and update npm files field"
 │       ├── SKILL.md                 # 顶层路由分发器
 │       ├── LEARNINGS.md             # 经验库
 │       ├── commands/                # 13 个阶段命令
-│       ├── workflows/               # 流程编排（create/evolve/migrate/harness）
+│       ├── workflows/               # 流程编排（create/migrate/harness）
 │       ├── references/              # 领域知识库
 │       ├── templates/               # 输出格式模板
 │       └── scripts/                 # 脚手架脚本（bash + node）

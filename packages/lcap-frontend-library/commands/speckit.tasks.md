@@ -50,12 +50,6 @@ $ARGUMENTS
 - 本项目仅处理前端 UI 组件，任务聚焦：在**已有组件骨架**上修改与实现（Props/Events/Slots、模板与样式、导出方法等），不包含从零创建目录与骨架。
 - **测试任务须写明约束**：涉及 jsdom 不支持 API（Canvas/ResizeObserver/getBoundingClientRect 等）的模块，Vitest 任务须写明需 mock 的 API 名、「仅验证参数，禁止断言返回值或渲染产出」；样式验证归 E2E 任务，禁止在 Vitest 任务中要求验证 CSS 渲染效果。
 
-## evolve 模式补充
-
-- 每条变更任务后追加「回归验证」子任务：`npm run test`（component 另加 test:e2e）
-- 产出路径仍必填；仅列变更相关路径
-- logic：禁止生成 stories/e2e 任务
-
 ## asset=logic
 
 - 任务清单禁止包含 stories、block.stories、e2e 相关任务；测试任务仅 vitest

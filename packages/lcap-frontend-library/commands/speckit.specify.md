@@ -12,11 +12,10 @@ $ARGUMENTS
 
 ## 范式分支
 
-读取 init 阶段报告的 `paradigm` 与 `asset`：
+读取 init 阶段报告的 `asset`：
 
-- **create + component** → 走下方「create · component」；模板 `templates/component-template.md`
-- **create + logic** → 走「create · logic」；模板 `templates/logic-template.md`
-- **evolve** → 走「evolve」；必须先读取现有实现再写增量 spec
+- **component** → 走下方「create · component」；模板 `templates/component-template.md`
+- **logic** → 走「create · logic」；模板 `templates/logic-template.md`
 
 ## create · component
 
@@ -49,35 +48,22 @@ $ARGUMENTS
 2. 若判定为**完整需求**：在满足 logic-template 结构完整的前提下，将用户**原文**写入 `spec.md`；缺失关键字段时补全后再写入。
 3. 短名规则与 create · component 相同（2–4 个英文词 kebab-case）。
 
-## evolve
-
-1. **evolve 上下文加载**（必须先于写 spec 执行）：
-   - **component**：读取现有 `api.ts`（当前接口定义）、`index.vue`（当前实现结构）、`specs/` 下该组件最近的 `spec.md`（已有功能规格）
-   - **logic**：读取 `src/logics/<name>.ts` 或 `src/logics/index.ts` 中对应导出（当前实现与 @NaslLogic 元数据）
-   - 以上作为增量规格的**基础上下文**，后续仅描述新增/修改的部分
-2. spec 标题：`# [资产名] — 增量需求（基于现有实现）`
-3. 正文结构：## 现状摘要（事实）→ ## 本次增量 → ## 验收标准（仅本次）
-4. 接口表标注「新增 / 修改」
-5. 仍执行 create-spec.sh 创建独立 specs 目录
-
 ## 工作流程
 
-按 `paradigm` 与 `asset` 选择上方对应章节（create · component / create · logic / evolve），然后：
+按 `asset` 选择上方对应章节（create · component / create · logic），然后：
 
 1. **生成短名**：从规格标题或概述中提取 2–4 个英文词的短名（kebab-case），例如：
    - 「特殊组件-二维码组件（qrCodeComponent）」→ `qr-code-component`
    - 「用户认证」→ `user-auth`
-   - **evolve**：短名应反映**本次变更**而非资产本身，如「给水印增加图片水印」→ `watermark-image`
 
 2. **执行脚本**：**确认 cwd 为工程目录**（含 package.json 且依赖 @lcap/builder）后，执行
    `bash scripts/bash/create-spec.sh --json --short-name "你生成的短名"`
    解析 JSON 输出得到 SPEC_FILE、FEATURE_DIR（均为绝对路径）。脚本仅执行一次。
-   > 脚本自动编号递增（扫描现有最大编号 +1），无论是新资产还是 evolve 增量都会创建独立目录。
+   > 脚本自动编号递增（扫描现有最大编号 +1），每次操作都会创建独立目录。
 
 3. **写入规格**：
-   - **create + component**：按「create · component」处理规则写入 SPEC_FILE（简单需求扩展后写入；完整需求经契约完整性检查后写入）。
-   - **create + logic**：按「create · logic」处理规则与 `templates/logic-template.md` 结构写入 SPEC_FILE。
-   - **evolve**：先完成「evolve」§1 上下文加载，再按 §2–§4 写入 SPEC_FILE。
+   - **component**：按「create · component」处理规则写入 SPEC_FILE（简单需求扩展后写入；完整需求经契约完整性检查后写入）。
+   - **logic**：按「create · logic」处理规则与 `templates/logic-template.md` 结构写入 SPEC_FILE。
 
 4. **报告**：输出规格文件路径，以及可进入下一阶段（`/speckit.plan`）。
 

@@ -25,7 +25,6 @@ AI 编码助手（Claude Code、Cursor、Codex）默认不具备 LCAP 扩展组�
 | 能力 | 说明 |
 |------|------|
 | 从零生成 | 从自然语言需求到完整可构建的 LCAP 扩展组件库项目 |
-| 增量演进 | 在已有组件/逻辑上增加功能，保证零回归 |
 | Vue2→Vue3 迁移 | TDD 驱动的行为等价迁移，含等价性证明 |
 | 自增强 | 失败归因回流，Skill 越用越准确 |
 
@@ -176,8 +175,7 @@ flowchart TB
 
     %% ===== 意图识别 =====
     Router --> IntentDetect{"意图识别"}
-    IntentDetect -->|"生成/新建/创建/追加<br>(资产不存在)"| CreateFlow
-    IntentDetect -->|"修改/增强/更新<br>(资产已存在)"| EvolveFlow
+    IntentDetect -->|"生成/新建/创建/追加"| CreateFlow
     IntentDetect -->|"迁移/升级/Vue2→Vue3"| MigrateFlow
     IntentDetect -->|"归因回流/记录教训"| HarnessFlow
 
@@ -194,21 +192,6 @@ flowchart TB
         C_TASKS --> C_IMPL["⑤ IMPLEMENT<br>speckit.implement<br>逐 Task 执行 + 测试"]
         C_IMPL --> C_CHECK["⑥ SELF-CHECK<br>speckit.self-check<br>五维审计"]
         C_CHECK --> C_BUILD["⑦ BUILD-VERIFY<br>产物验证 + ZIP"]
-    end
-
-    %% ===== Evolve 流程 =====
-    subgraph EvolveFlow["Evolve 工作流"]
-        direction TB
-        E_GUARD{"前置门禁<br>资产存在?"}
-        E_GUARD -->|"不存在"| E_REJECT["报错终止<br>→ 建议用 Create"]
-        E_GUARD -->|"存在"| E_INIT
-        E_INIT["① INIT<br>speckit.create (paradigm=evolve)<br>列出现有文件，禁止 scaffold"]
-        E_INIT --> E_SPEC["② SPECIFY (增量)<br>现状摘要 → 本次增量<br>→ spec.md"]
-        E_SPEC --> E_PLAN["③ PLAN (增量)<br>仅规划变更文件<br>→ plan.md"]
-        E_PLAN --> E_TASKS["④ TASKS<br>含回归验证子任务<br>→ tasks.md"]
-        E_TASKS --> E_IMPL["⑤ IMPLEMENT<br>聚焦变更 + 全量回归测试"]
-        E_IMPL --> E_CHECK["⑥ SELF-CHECK<br>增量审计 + 全量门禁"]
-        E_CHECK --> E_BUILD["⑦ BUILD-VERIFY<br>产物验证"]
     end
 
     %% ===== Migrate 流程 =====
@@ -254,7 +237,6 @@ flowchart TB
     end
 
     CreateFlow -.->|"读取"| SharedRes
-    EvolveFlow -.->|"读取"| SharedRes
     MigrateFlow -.->|"读取"| SharedRes
     HarnessFlow -.->|"写入"| Learnings
 ```
@@ -265,13 +247,9 @@ flowchart TB
 flowchart LR
     Input["用户输入"] --> KW{"关键词匹配"}
 
-    KW -->|"生成/新建/创建<br>初始化/追加"| AssetCheck1{"目标资产<br>是否存在?"}
-    AssetCheck1 -->|"不存在"| CREATE["→ Create"]
-    AssetCheck1 -->|"存在"| EVOLVE["→ Evolve"]
-
-    KW -->|"修改/增强/更新<br>优化/增加功能"| AssetCheck2{"目标资产<br>是否存在?"}
-    AssetCheck2 -->|"存在"| EVOLVE2["→ Evolve"]
-    AssetCheck2 -->|"不存在"| CREATE2["→ Create"]
+    KW -->|"生成/新建/创建<br>初始化/追加"| AssetCheck{"目标资产<br>是否存在?"}
+    AssetCheck -->|"不存在"| CREATE["→ Create"]
+    AssetCheck -->|"存在"| REJECT["→ Create 前置报错<br>资产已存在"]
 
     KW -->|"迁移/升级<br>Vue2转Vue3"| MIGRATE["→ Migrate"]
 
@@ -348,16 +326,7 @@ INIT → SPECIFY → PLAN → TASKS → IMPLEMENT → SELF-CHECK → BUILD-VERIF
 | component | `npm run test` + `npm run build` + `npm run test:e2e` + viewComponents 非空 + 五维审计 PASS |
 | logic | `npm run test` + `npm run build` + 五维审计 PASS（无 e2e） |
 
-### 4.2 Evolve（增量演进）
-
-在已有组件/逻辑基础上迭代增强，与 create 共用 7 阶段结构，关键差异：
-
-- **禁止 scaffold**：不调用脚手架脚本，不覆盖已有源码
-- **增量规格**：spec 标注「现状摘要 → 本次增量 → 验收标准（仅本次）」
-- **全量回归**：虽然聚焦增量，但门禁覆盖全量测试，确保零回归
-- **前置门禁**：资产必须已存在，否则报错并建议改用 create
-
-### 4.3 Migrate（Vue2→Vue3 迁移）
+### 4.2 Migrate（Vue2→Vue3 迁移）
 
 基于等价性证明范式的 7 命令流程：
 
@@ -385,7 +354,7 @@ INIT → SPECIFY → PLAN → TASKS → IMPLEMENT → SELF-CHECK → BUILD-VERIF
 
 支持三种资产类型：component / logic / shared-composable
 
-### 4.4 Harness（归因回流）
+### 4.3 Harness（归因回流）
 
 失败归因 → 经验沉淀 → Skill 自增强的闭环机制：
 
@@ -401,15 +370,14 @@ INIT → SPECIFY → PLAN → TASKS → IMPLEMENT → SELF-CHECK → BUILD-VERIF
 | 流程约束 | self-check / check | 额外审计项 |
 | 实现约束 | implement / green | 实现前内部比对 |
 
-### 4.5 流程规则与失败策略
+### 4.4 流程规则与失败策略
 
-**Create/Evolve 规则**
+**Create 规则**
 
 - **严格顺序**：1→7 逐阶段执行，禁止跳过、乱序、合并
 - **library-only 短路**：INIT 后若仅建库，不进入后续阶段
 - **阶段 6 零信任**：SELF-CHECK 前必须重新读取所有文件，三门禁必须重新执行
 - **失败重试当前阶段**：不回退到前一阶段
-- **evolve 全量回归**：增量变更后全量运行测试，不得破坏已有行为
 
 **Migrate 规则**
 
@@ -463,20 +431,7 @@ AI 自动执行：
 2. 确保基础设施完备（playwright.config.ts 等）
 3. 生成新组件骨架 → 全流程执行（不影响已有组件）
 
-### 5.3 增强已有组件
-
-```
-/lcap-frontend-library 给水印组件增加图片水印功能
-```
-
-AI 自动执行：
-
-1. 检测目标组件已存在 → evolve 模式
-2. 读取现有实现，生成增量 spec
-3. 仅规划变更文件，不触碰无关代码
-4. 全量回归测试确保不破坏已有行为
-
-### 5.4 新建逻辑函数
+### 5.3 新建逻辑函数
 
 ```
 /lcap-frontend-library 新建一个日期格式化逻辑函数，支持自定义 locale 和时区转换
@@ -488,7 +443,7 @@ AI 自动执行：
 2. 遵循 `@NaslLogic` 装饰器规范
 3. 仅要求 vitest + build 通过（无 e2e）
 
-### 5.5 Vue2→Vue3 迁移
+### 5.4 Vue2→Vue3 迁移
 
 ```
 /lcap-frontend-library 把 /path/to/cw_audio_library 迁移到 Vue3
@@ -504,7 +459,7 @@ AI 自动执行：
 6. **GREEN**：实现代码直到测试 PASS（断路器保护）
 7. **CHECK**：三门禁 + 等价性审计 + 产物验证
 
-### 5.6 归因回流
+### 5.5 归因回流
 
 当遇到问题并解决后：
 
@@ -519,7 +474,7 @@ AI 自动执行：
 3. 去重后写入 `LEARNINGS.md`
 4. 下次执行工作流时自动读取
 
-### 5.7 仅初始化项目骨架
+### 5.6 仅初始化项目骨架
 
 ```
 /lcap-frontend-library 新建一个 LCAP 扩展依赖库
@@ -540,7 +495,7 @@ packages/lcap-frontend-library/
 ├── SKILL.md                    # 顶层路由分发器（AI 入口）
 ├── LEARNINGS.md                # 经验库（归因回流写入，sync 时保留）
 ├── commands/                   # 13 个阶段命令定义
-│   ├── speckit.create.md       # INIT（create + evolve 共用）
+│   ├── speckit.create.md       # INIT
 │   ├── speckit.specify.md      # SPECIFY
 │   ├── speckit.plan.md         # PLAN
 │   ├── speckit.tasks.md        # TASKS
@@ -555,7 +510,6 @@ packages/lcap-frontend-library/
 │   └── migrate.check.md        # 迁移：三门禁 + 审计
 ├── workflows/                  # 流程编排
 │   ├── create/flow.md          # create 流程定义
-│   ├── evolve/flow.md          # evolve 流程定义
 │   ├── migrate/flow.md         # migrate 流程定义
 │   ├── migrate/knowledge-base.md  # 迁移领域知识（§section-id 索引）
 │   └── harness/flow.md         # 归因回流机制

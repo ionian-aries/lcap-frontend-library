@@ -1,6 +1,6 @@
 # Vue2 依赖库 → Vue3 迁移：流程编排（Superpowers-Native）
 
-> 基于 Superpowers 等价性证明范式。与 create/evolve 共用阶段骨架，命令为 migrate.*。
+> 基于 Superpowers 等价性证明范式。与 create 共用阶段骨架，命令为 migrate.*。
 > 但每个阶段的内在逻辑忠于"受限收敛"而非"自由创作"。
 
 ---
@@ -95,7 +95,7 @@ scan 写入 manifest：`类型`、`depends_on`、`推荐序号`。spec 前检查
 
 ## migrate.check = self-check + build-verify
 
-| create/evolve 阶段 | migrate 对应 |
+| create 阶段 | migrate 对应 |
 |--------------------|--------------|
 | self-check（6） | check §A 三门禁 + §B 等价审计 |
 | build-verify（7） | check §C 产物验证 + §E 库级收尾 |

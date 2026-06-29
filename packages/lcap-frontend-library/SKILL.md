@@ -5,7 +5,16 @@ description: LCAP 前端扩展组件库全生命周期工具。create：7 阶段
 
 # lcap-frontend-library
 
-LCAP 前端扩展组件库全生命周期工具，覆盖「create → migrate → harness」闭环。
+LCAP 前端扩展组件库全生命周期工具。**三条并列路由**：create / migrate / harness；**LEARNINGS** 横切自增强（harness 写入，create 与 migrate 只读消费）。
+
+---
+
+## 路由与 LEARNINGS
+
+| 类型 | 路由 | 关系 |
+|------|------|------|
+| **业务路由** | create、migrate、harness | 按用户意图**择一**执行，非顺序流水线 |
+| **横切经验库** | `LEARNINGS.md` | harness **写入**；create / migrate 在 plan / implement / check 阶段**只读** |
 
 ---
 

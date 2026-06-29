@@ -1,6 +1,6 @@
 # Harness（归因回流）
 
-skill 自增强机制——用户主动将 create / migrate 执行中遇到的非平凡问题精炼为一行经验，写入 `LEARNINGS.md`；下次 skill 使用时自动读取，作为先验知识、checklist 与流程约束。
+**独立路由**（与 create / migrate 并列，非顺序收尾）。Skill 自增强机制——用户主动将 create / migrate 执行中遇到的非平凡问题精炼为一行经验，写入 `LEARNINGS.md`；下次 skill 使用时自动读取，作为先验知识、checklist 与流程约束。
 
 ---
 

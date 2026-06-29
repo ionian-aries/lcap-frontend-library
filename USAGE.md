@@ -160,9 +160,236 @@ cat .lcap-skill.json
 
 ---
 
-## 3. 路由分发与处理流程
+## 3. 使用案例
 
-### 3.1 全局路由与工作流编排
+安装完成后，在 AI 工具中输入自然语言即可触发对应工作流。
+推荐：使用lcap-frontend-library skill时，使用计划模式生成任务计划后再执行
+
+### 3.1 从零生成组件
+
+在空目录中启动 AI 工具：
+
+```
+/lcap-frontend-library 生成一个支持自定义尺寸、颜色、容错等级的二维码组件
+```
+
+AI 自动执行：
+
+1. 检测不是 LCAP 项目 → 创建完整项目骨架
+2. 安装依赖 + 初始化测试基础设施（vitest + playwright）
+3. 生成组件骨架（api.ts + index.vue + stories + tests）
+4. 7 阶段全流程执行
+5. 产出可直接注册到平台的 ZIP 包
+
+### 3.2 在已有项目追加组件
+
+```
+/lcap-frontend-library 再加一个签名板组件，支持手写签名、清除、导出 PNG
+```
+
+AI 自动执行：
+
+1. 检测到已有项目且目标组件不存在 → asset-append 模式
+2. 确保基础设施完备（playwright.config.ts 等）
+3. 生成新组件骨架 → 全流程执行（不影响已有组件）
+
+### 3.3 新建逻辑函数
+
+```
+/lcap-frontend-library 新建一个日期格式化逻辑函数，支持自定义 locale 和时区转换
+```
+
+AI 自动执行：
+
+1. 生成 `src/logics/<name>.ts` + 测试文件
+2. 遵循 `@NaslLogic` 装饰器规范
+3. 仅要求 vitest + build 通过（无 e2e）
+
+### 3.4 Vue2→Vue3 迁移
+
+```
+/lcap-frontend-library 把 /path/to/cw_audio_library 迁移到 Vue3
+```
+
+AI 自动执行：
+
+1. **SCAN**：扫描 Vue2 源码全部组件/逻辑，创建 Vue3 目标项目，初始化 manifest
+2. **SPEC**：逐资产提取行为真值（纯观察，不判断）
+3. **PLAN**：制定转换策略（引用知识库 §section-id），⛔ 用户审批
+4. **TASKS**：初始化行为等价矩阵，编排 RED/GREEN 任务
+5. **RED**：编写测试并确认 FAIL
+6. **GREEN**：实现代码直到测试 PASS（断路器保护）
+7. **CHECK**：三门禁 + 等价性审计 + 产物验证
+
+### 3.5 归因回流
+
+当遇到问题并解决后：
+
+```
+/lcap-frontend-library 归因回流
+```
+
+AI 自动执行：
+
+1. 回顾对话上下文，识别非平凡问题（修复 ≥2 轮 / 方案重大调整）
+2. 精炼为一行经验（场景 + 正确做法）
+3. 去重后写入 `LEARNINGS.md`
+4. 下次执行工作流时自动读取
+
+### 3.6 仅初始化项目骨架
+
+```
+/lcap-frontend-library 新建一个 LCAP 扩展依赖库
+```
+
+AI 自动执行：
+
+1. 创建项目骨架 + 安装依赖
+2. 确认 `npm run dev` 可启动
+3. 短路结束（不进入 SPECIFY 及后续阶段）
+
+### 3.7 多平台实际运行案例
+
+#### 3.7.1 Claude Code
+
+##### 运行结果：
+
+
+#### 3.7.2 Cursor
+
+##### 运行结果：
+
+
+#### 3.7.3 Codex
+
+##### 运行结果：
+
+
+ps:因为要求只是创建了单一依赖库，所以运行storybook后，内容是空的，无组件
+
+---
+
+## 4. 核心能力与工作流
+
+### 4.1 Create（从零生成）
+
+从自然语言需求到完整可构建项目的 7 阶段流程：
+
+```
+INIT → SPECIFY → PLAN → TASKS → IMPLEMENT → SELF-CHECK → BUILD-VERIFY
+```
+
+| 阶段 | 命令 | 产出 |
+|------|------|------|
+| 1. INIT | speckit.create | 项目骨架 / 组件骨架 / 逻辑骨架 |
+| 2. SPECIFY | speckit.specify | spec.md — 功能规格 + 验收标准 |
+| 3. PLAN | speckit.plan | plan.md — 文件路径 + 样式映射 + 实现顺序 |
+| 4. TASKS | speckit.tasks | tasks.md — 依赖拓扑排序的任务列表 |
+| 5. IMPLEMENT | speckit.implement | 完整源码 + 通过的测试 |
+| 6. SELF-CHECK | speckit.self-check | 五维审计报告（全 PASS） |
+| 7. BUILD-VERIFY | 自动执行 | ZIP 产物 + nasl.extension.json 验证 |
+
+**三种 init-context：**
+
+| 场景 | 触发条件 | 行为 |
+|------|---------|------|
+| library-only | 用户仅要求初始化工程 | 创建项目骨架后短路结束 |
+| library-and-asset | 当前不是 LCAP 项目 + 要求创建组件/逻辑 | 新建项目 + 全流程 |
+| asset-append | 已在 LCAP 项目中，目标资产不存在 | 追加组件/逻辑 + 全流程 |
+
+**两种资产类型：**
+
+| 资产 | 门禁标准 |
+|------|---------|
+| component | `npm run test` + `npm run build` + `npm run test:e2e` + viewComponents 非空 + 五维审计 PASS |
+| logic | `npm run test` + `npm run build` + 五维审计 PASS（无 e2e） |
+
+### 4.2 Migrate（Vue2→Vue3 迁移）
+
+基于等价性证明范式的 7 命令流程：
+
+```
+┌─── 库级（1 次）───────────────────────────────────────────┐
+│ migrate.scan    全景扫描 + 工程创建 + 迁移清单初始化         │
+└───────────────────────────────────────────────────────────┘
+┌─── 资产级（每资产循环）───────────────────────────────────┐
+│ migrate.spec    Vue2 行为真值提取 → spec.md               │
+│ migrate.plan    转换映射 + 路径锁定 → plan.md  ⛔审批      │
+│ migrate.tasks   TDD 编排 + 行为等价矩阵 → tasks.md        │
+│ migrate.red     Phase RED：行为编码为测试（确认 FAIL）      │
+│ migrate.green   Phase GREEN：代码收敛至 PASS               │
+│ migrate.check   三门禁 + 等价性审计 → report.md            │
+└───────────────────────────────────────────────────────────┘
+```
+
+**五大核心公理：**
+
+1. Vue2 源码 = 唯一行为真值（不可推断、不可臆测）
+2. 测试 = 真值的形式化编码（测试定义目标，非验证手段）
+3. GREEN = 等价性的构造性证明（测试全通过 ⟹ 行为等价）
+4. 断路器 = 不可能性的早期识别（路径不通 → 停止 → 质疑）
+5. 证据铁律 = 每个声明须可验证（终端退出码 ≠ "应该通过"）
+
+支持三种资产类型：component / logic / shared-composable
+
+### 4.3 Harness（归因回流）
+
+**独立路由**，非 create 或 migrate 的收尾步骤。create / migrate 执行中踩坑后，用户可**事后**主动触发 harness 写入经验；下次两条业务线对称消费。
+
+```
+create 或 migrate 执行中遇到问题
+        ↓
+用户主动说「归因回流」（非流程自动触发）
+        ↓
+写入 LEARNINGS.md
+        ↓
+下次 create / migrate 的 plan → implement → check 自动只读引用
+```
+
+**LEARNINGS 消费对照**（写入仅 harness；读取自动发生）：
+
+| 用途 | create | migrate | 作用 |
+|------|--------|---------|------|
+| **先验知识** | speckit.plan | migrate.plan | 纳入 plan 风险节 |
+| **流程约束** | speckit.implement | migrate.green | 实现前内部比对 |
+| **Checklist** | speckit.self-check | migrate.check | 额外审计项 |
+
+create 与 migrate 流程/report 模板中**均不提示**归因回流，保持「零自动提示」原则。
+
+### 4.4 流程规则与失败策略
+
+**Create 规则**
+
+- **严格顺序**：1→7 逐阶段执行，禁止跳过、乱序、合并
+- **library-only 短路**：INIT 后若仅建库，不进入后续阶段
+- **阶段 6 零信任**：SELF-CHECK 前必须重新读取所有文件，三门禁必须重新执行
+- **失败重试当前阶段**：不回退到前一阶段
+
+**Migrate 规则**
+
+- **TDD 物理分离**：RED 未完成不能进 GREEN（结构性强制）
+- **三门禁**：`npm run test` + `npm run build` + `npm run test:e2e` 全部 exit 0
+- **用户审批门禁**：plan 阶段 ⛔ 等待用户确认
+- **断路器**：同一错误模式连续 3 次 → 停止 → 质疑方案
+- **行为等价矩阵**：贯穿 tasks→red→green→check，确保无行为遗漏
+- **证据铁律**：每个 PASS/FAIL 声明必须有终端执行证据
+
+**失败处理**
+
+| 场景 | 策略 |
+|------|------|
+| 测试失败 | 分析 → 修复 → 重跑 |
+| Build 失败 | 循环修复（最多 100 次） |
+| 同类连续 3 次失败 | 断路器 → 根因分析 → 报告用户（非 harness 路由） |
+| 测试意外 PASS（RED） | 断言太宽泛 → 重写 |
+
+---
+
+## 5. 路由分发与处理流程
+
+### 5.1 全局路由与工作流编排
+
+**create / migrate / harness 为三条并列路由**（按意图择一，非顺序流水线）。**LEARNINGS** 为横切经验库：harness 写入，create 与 migrate 在 plan / implement / check 阶段只读消费。
 
 从用户输入到最终产出的完整处理机制：
 
@@ -241,7 +468,7 @@ flowchart TB
     HarnessFlow -.->|"写入"| Learnings
 ```
 
-### 3.2 路由判定逻辑
+### 5.2 路由判定逻辑
 
 ```mermaid
 flowchart LR
@@ -256,7 +483,7 @@ flowchart LR
     KW -->|"归因/回流<br>记录教训/总结"| HARNESS["→ Harness"]
 ```
 
-### 3.3 Migrate 资产级 TDD 循环
+### 5.3 Migrate 资产级 TDD 循环
 
 ```mermaid
 flowchart LR
@@ -272,7 +499,7 @@ flowchart LR
     TDD --> REPORT["report.md<br>verified"]
 ```
 
-### 3.4 五维审计流程
+### 5.4 五维审计流程
 
 ```mermaid
 flowchart TD
@@ -288,203 +515,6 @@ flowchart TD
     Result -->|"是"| Done["审计通过"]
     Result -->|"否"| Fix["修复问题"] --> ReRun["重跑门禁"] --> Start
 ```
-
----
-
-## 4. 核心能力与工作流
-
-### 4.1 Create（从零生成）
-
-从自然语言需求到完整可构建项目的 7 阶段流程：
-
-```
-INIT → SPECIFY → PLAN → TASKS → IMPLEMENT → SELF-CHECK → BUILD-VERIFY
-```
-
-| 阶段 | 命令 | 产出 |
-|------|------|------|
-| 1. INIT | speckit.create | 项目骨架 / 组件骨架 / 逻辑骨架 |
-| 2. SPECIFY | speckit.specify | spec.md — 功能规格 + 验收标准 |
-| 3. PLAN | speckit.plan | plan.md — 文件路径 + 样式映射 + 实现顺序 |
-| 4. TASKS | speckit.tasks | tasks.md — 依赖拓扑排序的任务列表 |
-| 5. IMPLEMENT | speckit.implement | 完整源码 + 通过的测试 |
-| 6. SELF-CHECK | speckit.self-check | 五维审计报告（全 PASS） |
-| 7. BUILD-VERIFY | 自动执行 | ZIP 产物 + nasl.extension.json 验证 |
-
-**三种 init-context：**
-
-| 场景 | 触发条件 | 行为 |
-|------|---------|------|
-| library-only | 用户仅要求初始化工程 | 创建项目骨架后短路结束 |
-| library-and-asset | 当前不是 LCAP 项目 + 要求创建组件/逻辑 | 新建项目 + 全流程 |
-| asset-append | 已在 LCAP 项目中，目标资产不存在 | 追加组件/逻辑 + 全流程 |
-
-**两种资产类型：**
-
-| 资产 | 门禁标准 |
-|------|---------|
-| component | `npm run test` + `npm run build` + `npm run test:e2e` + viewComponents 非空 + 五维审计 PASS |
-| logic | `npm run test` + `npm run build` + 五维审计 PASS（无 e2e） |
-
-### 4.2 Migrate（Vue2→Vue3 迁移）
-
-基于等价性证明范式的 7 命令流程：
-
-```
-┌─── 库级（1 次）───────────────────────────────────────────┐
-│ migrate.scan    全景扫描 + 工程创建 + 迁移清单初始化         │
-└───────────────────────────────────────────────────────────┘
-┌─── 资产级（每资产循环）───────────────────────────────────┐
-│ migrate.spec    Vue2 行为真值提取 → spec.md               │
-│ migrate.plan    转换映射 + 路径锁定 → plan.md  ⛔审批      │
-│ migrate.tasks   TDD 编排 + 行为等价矩阵 → tasks.md        │
-│ migrate.red     Phase RED：行为编码为测试（确认 FAIL）      │
-│ migrate.green   Phase GREEN：代码收敛至 PASS               │
-│ migrate.check   三门禁 + 等价性审计 → report.md            │
-└───────────────────────────────────────────────────────────┘
-```
-
-**五大核心公理：**
-
-1. Vue2 源码 = 唯一行为真值（不可推断、不可臆测）
-2. 测试 = 真值的形式化编码（测试定义目标，非验证手段）
-3. GREEN = 等价性的构造性证明（测试全通过 ⟹ 行为等价）
-4. 断路器 = 不可能性的早期识别（路径不通 → 停止 → 质疑）
-5. 证据铁律 = 每个声明须可验证（终端退出码 ≠ "应该通过"）
-
-支持三种资产类型：component / logic / shared-composable
-
-### 4.3 Harness（归因回流）
-
-失败归因 → 经验沉淀 → Skill 自增强的闭环机制：
-
-```
-失败发生 → 用户触发归因 → 精炼为一行经验 → 写入 LEARNINGS.md
-                                                    ↓
-                              下次 plan/implement/self-check 自动读取
-```
-
-| 用途 | 落地阶段 | 作用 |
-|------|---------|------|
-| 先验知识 | plan | 纳入风险节 Checklist |
-| 流程约束 | self-check / check | 额外审计项 |
-| 实现约束 | implement / green | 实现前内部比对 |
-
-### 4.4 流程规则与失败策略
-
-**Create 规则**
-
-- **严格顺序**：1→7 逐阶段执行，禁止跳过、乱序、合并
-- **library-only 短路**：INIT 后若仅建库，不进入后续阶段
-- **阶段 6 零信任**：SELF-CHECK 前必须重新读取所有文件，三门禁必须重新执行
-- **失败重试当前阶段**：不回退到前一阶段
-
-**Migrate 规则**
-
-- **TDD 物理分离**：RED 未完成不能进 GREEN（结构性强制）
-- **三门禁**：`npm run test` + `npm run build` + `npm run test:e2e` 全部 exit 0
-- **用户审批门禁**：plan 阶段 ⛔ 等待用户确认
-- **断路器**：同一错误模式连续 3 次 → 停止 → 质疑方案
-- **行为等价矩阵**：贯穿 tasks→red→green→check，确保无行为遗漏
-- **证据铁律**：每个 PASS/FAIL 声明必须有终端执行证据
-
-**失败处理**
-
-| 场景 | 策略 |
-|------|------|
-| 测试失败 | 分析 → 修复 → 重跑 |
-| Build 失败 | 循环修复（最多 100 次） |
-| 同类连续 3 次失败 | 断路器 → 归因 → 报告用户 |
-| 测试意外 PASS（RED） | 断言太宽泛 → 重写 |
-
----
-
-## 5. 使用案例
-
-安装完成后，在 AI 工具中输入自然语言即可触发对应工作流。
-
-### 5.1 从零生成组件
-
-在空目录中启动 AI 工具：
-
-```
-/lcap-frontend-library 生成一个支持自定义尺寸、颜色、容错等级的二维码组件
-```
-
-AI 自动执行：
-
-1. 检测不是 LCAP 项目 → 创建完整项目骨架
-2. 安装依赖 + 初始化测试基础设施（vitest + playwright）
-3. 生成组件骨架（api.ts + index.vue + stories + tests）
-4. 7 阶段全流程执行
-5. 产出可直接注册到平台的 ZIP 包
-
-### 5.2 在已有项目追加组件
-
-```
-/lcap-frontend-library 再加一个签名板组件，支持手写签名、清除、导出 PNG
-```
-
-AI 自动执行：
-
-1. 检测到已有项目且目标组件不存在 → asset-append 模式
-2. 确保基础设施完备（playwright.config.ts 等）
-3. 生成新组件骨架 → 全流程执行（不影响已有组件）
-
-### 5.3 新建逻辑函数
-
-```
-/lcap-frontend-library 新建一个日期格式化逻辑函数，支持自定义 locale 和时区转换
-```
-
-AI 自动执行：
-
-1. 生成 `src/logics/<name>.ts` + 测试文件
-2. 遵循 `@NaslLogic` 装饰器规范
-3. 仅要求 vitest + build 通过（无 e2e）
-
-### 5.4 Vue2→Vue3 迁移
-
-```
-/lcap-frontend-library 把 /path/to/cw_audio_library 迁移到 Vue3
-```
-
-AI 自动执行：
-
-1. **SCAN**：扫描 Vue2 源码全部组件/逻辑，创建 Vue3 目标项目，初始化 manifest
-2. **SPEC**：逐资产提取行为真值（纯观察，不判断）
-3. **PLAN**：制定转换策略（引用知识库 §section-id），⛔ 用户审批
-4. **TASKS**：初始化行为等价矩阵，编排 RED/GREEN 任务
-5. **RED**：编写测试并确认 FAIL
-6. **GREEN**：实现代码直到测试 PASS（断路器保护）
-7. **CHECK**：三门禁 + 等价性审计 + 产物验证
-
-### 5.5 归因回流
-
-当遇到问题并解决后：
-
-```
-/lcap-frontend-library 归因回流
-```
-
-AI 自动执行：
-
-1. 回顾对话上下文，识别非平凡问题（修复 ≥2 轮 / 方案重大调整）
-2. 精炼为一行经验（场景 + 正确做法）
-3. 去重后写入 `LEARNINGS.md`
-4. 下次执行工作流时自动读取
-
-### 5.6 仅初始化项目骨架
-
-```
-/lcap-frontend-library 新建一个 LCAP 扩展依赖库
-```
-
-AI 自动执行：
-
-1. 创建项目骨架 + 安装依赖
-2. 确认 `npm run dev` 可启动
-3. 短路结束（不进入 SPECIFY 及后续阶段）
 
 ---
 
@@ -533,7 +563,7 @@ packages/lcap-frontend-library/
 | npm 分发 + semver | Skill 打包为 npm 包而非复制粘贴。语义化版本、分发一致性、`npx sync` 一键更新、CI 友好 |
 | 模板驱动结构化输出 | 每阶段输入/输出格式被模板锁定，实现阶段间信息无损传递。AI 在框架内填充而非自由发挥，消除格式漂移和字段遗漏 |
 | TDD 铁律 + 断路器 | 迁移流程强制 RED→GREEN 物理分离；同类错误连续 3 次即中止——识别错误模式而非简单计数 |
-| 自增强反馈环 | `LEARNINGS.md` 实现「经验积累 → 能力增强」闭环：失败被记录 → 下游 plan/implement/check 自动读取 → Skill 越用越准确 |
+| 自增强反馈环 | `LEARNINGS.md` 横切自增强：harness 写入 → create / migrate 的 plan / implement / check 自动只读 → Skill 越用越准确（非 create→migrate→harness 顺序流程） |
 | 命令-阶段隔离 | 每个命令文件声明前置知识 + 执行步骤 + 硬约束 + 产出定义，模拟多 Agent 协作——减少信息过载导致的幻觉 |
 | 零信任验证 | SELF-CHECK/CHECK 阶段禁止基于记忆判断，必须重新读取文件并重新执行门禁，以"找问题"心态对抗性审计 |
 

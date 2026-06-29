@@ -52,6 +52,20 @@
 
 ---
 
+## LEARNINGS 消费（只读）
+
+migrate **不写入** `LEARNINGS.md`。以下阶段执行对应命令时，若经验库存在须只读引用（详见 `LEARNINGS.md` 与 `workflows/harness/flow.md`）：
+
+| 阶段 | 命令 | 用途 |
+|------|------|------|
+| 3 PLAN | `migrate.plan` | 先验知识 → plan 风险节 |
+| 6 GREEN | `migrate.green` | 流程约束 → 实现前内部比对 |
+| 7 CHECK | `migrate.check` | Checklist → 额外审计项 |
+
+**写入**：仅用户事后主动触发 **harness**（「归因回流」等）。migrate 执行中**不提示**归因、**不询问**是否写入 LEARNINGS。
+
+---
+
 ## 7 命令总览
 
 ```
